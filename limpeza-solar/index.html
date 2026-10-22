@@ -184,6 +184,17 @@ img{max-width:100%}
 .lmsg{min-height:20px;font-size:13px;font-weight:700;text-align:center}
 .lmsg.err{color:var(--bad)}.lmsg.ok{color:var(--verde-e)}
 .linkbtn{background:none;border:0;color:var(--azul);font:inherit;font-weight:800;cursor:pointer;padding:6px;justify-self:center}
+.credbox{border:1.5px solid var(--verde);background:#e9f5f0;border-radius:12px;padding:12px;display:grid;gap:8px}
+.credbox b{color:var(--verde-e)}
+.credbox pre{margin:0;white-space:pre-wrap;font:600 14px/1.5 var(--f-body);color:var(--fg);background:#fff;border-radius:8px;padding:10px;border:1px solid var(--line);user-select:all;-webkit-user-select:all}
+.eqlista{display:grid;gap:8px}
+.eqrow{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:6px;background:var(--surface)}
+.eqrow .l1{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.eqrow .l1 b{color:var(--navy);overflow-wrap:anywhere;min-width:0}
+.eqrow .l2{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.eqrow .acts{display:flex;gap:6px;flex-wrap:wrap}
+.eqrow .acts button{border:1px solid var(--line);background:var(--soft);color:var(--navy);border-radius:9px;padding:7px 10px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.pill.gest{background:#dcebf6;color:var(--azul)}.pill.pend{background:#fdecd7;color:#8a4a0c}
 </style>
 </head>
 <body>
@@ -396,6 +407,24 @@ img{max-width:100%}
 
 <!-- =========== PREÇOS =========== -->
 <section class="view" id="v-cfg" hidden>
+  <div class="panel" id="equipe" hidden>
+    <h3>Equipe · acessos ao app</h3>
+    <p class="lead">Cadastre o colaborador e passe a ele o e-mail e a senha temporária. No primeiro acesso, o app pede que ele crie a própria senha.</p>
+    <div class="grid2">
+      <label class="f">Nome<input id="eqNome" autocomplete="off" placeholder="Ex.: João Silva"></label>
+      <label class="f">E-mail<input id="eqEmail" type="email" inputmode="email" autocomplete="off" placeholder="joao.silva@camelsolucoesemenergia.com"></label>
+      <label class="f">Senha temporária<input id="eqSenha" autocomplete="off" spellcheck="false"></label>
+      <label class="toggle"><span><b>Gestor</b><small>altera preços e cadastra pessoas</small></span><input type="checkbox" id="eqGestor"></label>
+    </div>
+    <div class="actions"><button class="btn gh" type="button" id="eqGerar">Gerar outra senha</button><button class="btn or" type="button" id="eqCriar">Cadastrar acesso</button></div>
+    <div class="credbox" id="eqCred" hidden>
+      <b>Envie estes dados ao colaborador</b>
+      <pre id="eqCredTxt"></pre>
+      <div class="actions"><button class="btn gh" type="button" id="eqCopiar">Copiar</button><button class="btn gn" type="button" id="eqWa">Enviar no WhatsApp</button></div>
+    </div>
+    <h3 style="margin-top:6px">Pessoas com acesso</h3>
+    <div id="eqLista" class="eqlista"><div class="empty">Carregando…</div></div>
+  </div>
   <div class="panel"><h2>Tabela de preços</h2><p class="lead" id="cfgLock"></p></div>
   <div id="cfgBody" style="display:grid;gap:14px"></div>
   <div class="actions"><button class="btn or" type="button" id="bCfgSave">Salvar tabela</button><button class="btn gh" type="button" id="bCfgReset">Restaurar valores sugeridos</button></div>
@@ -413,7 +442,7 @@ img{max-width:100%}
   <button type="button" data-view="calc" aria-current="page"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M8 18h2M12 18h4"/></svg>Cotar</button>
   <button type="button" data-view="list"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>Orçamentos</button>
   <button type="button" data-view="man"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7M8 11h7"/></svg>Manual</button>
-  <button type="button" data-view="cfg"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Preços</button>
+  <button type="button" data-view="cfg"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Ajustes</button>
 </div></nav>
 <div class="toast" id="toast" hidden></div>
 
@@ -572,7 +601,7 @@ let view="calc";
 function show(v){view=v;["calc","list","det","man","cfg"].forEach(x=>$("#v-"+x).hidden=x!==v);
   $$(".nav button").forEach(b=>{if(b.dataset.view===v||(v==="det"&&b.dataset.view==="list"))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   $("#stepbar").hidden=v!=="calc";$("#steps").hidden=v!=="calc";
-  const H={calc:["Orçamento de limpeza solar","Preencha as etapas. A memória de cálculo mostra como cada informação muda o valor."],list:["Orçamentos da campanha","Todos os orçamentos salvos pelos consultores."],det:["Orçamento","Detalhe, status e proposta."],man:["Manual da campanha","Roteiro, script de vendas e POPs."],cfg:["Tabela de preços","Valores usados em todas as cotações."]}[v];
+  const H={calc:["Orçamento de limpeza solar","Preencha as etapas. A memória de cálculo mostra como cada informação muda o valor."],list:["Orçamentos da campanha","Todos os orçamentos salvos pelos consultores."],det:["Orçamento","Detalhe, status e proposta."],man:["Manual da campanha","Roteiro, script de vendas e POPs."],cfg:["Ajustes","Equipe, tabela de preços e sua conta."]}[v];
   $("#heroTitle").textContent=H[0];$("#heroSub").textContent=H[1];
   if(v==="cfg")renderCfg();if(v==="list")renderList();window.scrollTo(0,0)}
 $$(".nav button").forEach(b=>b.addEventListener("click",()=>show(b.dataset.view)));
@@ -585,7 +614,9 @@ function lmsg(t,ok){const m=$("#lMsg");m.textContent=t||"";m.className="lmsg "+(
 function showLogin(modo){modoLogin=modo;$("#login").hidden=false;lmsg("");
   const cfg=modo==="config",nova=modo==="nova",rec=modo==="recuperar";
   $("#lTitle").textContent=cfg?"Base não configurada":nova?"Criar nova senha":rec?"Recuperar senha":"Entrar";
-  $("#lLead").textContent=cfg?"Preencha o endereço e a chave pública do Supabase no arquivo config.js e publique de novo.":nova?"Digite a nova senha (mínimo 6 caracteres).":rec?"Informe seu e-mail. Enviaremos um link para criar uma nova senha.":"Use o e-mail e a senha que a CAMEL cadastrou para você.";
+  const primeiro=nova&&primeiroAcesso;
+  if(primeiro)$("#lTitle").textContent="Primeiro acesso";
+  $("#lLead").textContent=cfg?"Preencha o endereço e a chave pública do Supabase no arquivo config.js e publique de novo.":primeiro?"Você entrou com uma senha temporária. Crie a sua senha pessoal (mínimo 8 caracteres) para continuar.":nova?"Digite a nova senha (mínimo 8 caracteres).":rec?"Informe seu e-mail. Enviaremos um link para criar uma nova senha.":"Use o e-mail e a senha que a CAMEL cadastrou para você.";
   $("#lEmailW").hidden=cfg||nova;$("#lSenhaW").hidden=cfg||rec;$("#lBtn").hidden=cfg;$("#lEsqueci").hidden=cfg||nova;
   $("#lBtn").textContent=nova?"Salvar senha":rec?"Enviar link":"Entrar";$("#lEsqueci").textContent=rec?"Voltar para o login":"Esqueci minha senha";
   $("#lSenha").autocomplete=nova?"new-password":"current-password";$("#lSenha").value=""}
@@ -596,9 +627,9 @@ $("#lform").addEventListener("submit",async e=>{e.preventDefault();if(!sb)return
       const{data,error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error){lmsg(error.message.includes("Invalid")?"E-mail ou senha incorretos":"Não foi possível entrar: "+error.message);return}entrar(data.session)}
     else if(modoLogin==="recuperar"){if(!em){lmsg("Informe seu e-mail");return}
       const{error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});lmsg(error?"Não foi possível enviar: "+error.message:"Link enviado. Confira seu e-mail.",!error)}
-    else if(modoLogin==="nova"){if(pw.length<6){lmsg("A senha precisa ter pelo menos 6 caracteres");return}
-      const{data,error}=await sb.auth.updateUser({password:pw});if(error){lmsg("Não foi possível salvar: "+error.message);return}
-      const{data:s}=await sb.auth.getSession();entrar(s.session)}
+    else if(modoLogin==="nova"){if(pw.length<8){lmsg("A senha precisa ter pelo menos 8 caracteres");return}
+      const{error}=await sb.auth.updateUser({password:pw,data:{trocar_senha:false}});if(error){lmsg(/different|same/i.test(error.message)?"A nova senha precisa ser diferente da temporária":"Não foi possível salvar: "+error.message);return}
+      primeiroAcesso=false;await sb.auth.refreshSession().catch(()=>{});const{data:s}=await sb.auth.getSession();toast("Senha criada");entrar(s.session)}
   }finally{$("#lBtn").disabled=false}});
 async function boot(){
   const C=window.CAMEL_CONFIG||{};
@@ -608,7 +639,10 @@ async function boot(){
   const{data}=await sb.auth.getSession();
   if(data.session&&!/type=recovery/.test(location.hash))entrar(data.session);else if(!/type=recovery/.test(location.hash))showLogin("login");
 }
-async function entrar(sess){if(!sess)return;myId=sess.user.id;myEmail=sess.user.email||"";db=sb;$("#login").hidden=true;
+let primeiroAcesso=false;
+async function entrar(sess){if(!sess)return;
+  if(sess.user.user_metadata&&sess.user.user_metadata.trocar_senha){primeiroAcesso=true;showLogin("nova");return}
+  myId=sess.user.id;myEmail=sess.user.email||"";db=sb;$("#login").hidden=true;
   if(location.hash)history.replaceState(null,"",location.pathname);
   setStatus(true,"Conectado");
   const g=await sb.from("limpeza_gestores").select("user_id").eq("user_id",myId).maybeSingle();isGestor=!!(g.data);
@@ -749,7 +783,7 @@ const CFG_FIELDS=[
  ["Produtividade (placas por equipe de 2 técnicos/dia)",[["prodTelhado","Telhado"],["prodSolo","Usina de solo"]]],
  ["Serviços técnicos e contratos",[["inspecaoFixo","Inspeção elétrica: valor fixo (R$)"],["inspecaoPlaca","Inspeção elétrica: por placa (R$)"],["termoPlaca","Termografia: por placa (R$)"],["termoMin","Termografia: mínimo (R$)"],["descRecorrencia.2","Desconto contrato 2x/ano (%)"],["descRecorrencia.3","Desconto contrato 3x/ano (%)"],["descRecorrencia.4","Desconto contrato 4x/ano (%)"]]]];
 const getP=(o,p)=>p.split(".").reduce((a,k)=>a?.[k],o), setP=(o,p,v)=>{const ks=p.split(".");let a=o;ks.slice(0,-1).forEach(k=>a=a[k]);a[ks[ks.length-1]]=v};
-function renderCfg(){const lock=!isGestor;$("#contaTxt").textContent=myEmail?`Conectado como ${myEmail}${isGestor?" (gestor)":""}.`:"";
+function renderCfg(){const lock=!isGestor;$("#equipe").hidden=!isGestor;if(isGestor){if(!$("#eqSenha").value)$("#eqSenha").value=gerarSenha();carregarEquipe()}$("#contaTxt").textContent=myEmail?`Conectado como ${myEmail}${isGestor?" (gestor)":""}.`:"";
   $("#cfgLock").textContent=lock?"Somente gestores alteram a tabela. Estes são os valores em uso por todos os consultores.":"Alterações valem na hora para todos os consultores.";
   $("#bCfgSave").hidden=lock;$("#bCfgReset").hidden=lock;
   const fx=(nome,key)=>`<div class="panel ${lock?"ro":""}"><h3>${nome}</h3><div class="tbl"><table><thead><tr><th>Até (placas)</th><th>R$ por placa</th></tr></thead><tbody>
@@ -764,6 +798,41 @@ $("#bCfgSave").addEventListener("click",async()=>{const n=clone(CFG);
   if(!db){toast("Entre na sua conta para salvar");return}
   const{error}=await sb.from("limpeza_config").upsert({id:1,dados:n,atualizado_em:new Date().toISOString()});if(error)toast("Somente gestores podem salvar a tabela");else{CFG=mergeCfg(DEFAULTS,n);sync();toast("Tabela salva para todos")}});
 $("#bSair").addEventListener("click",sair);
+/* ============ EQUIPE (gestores) ============ */
+function gerarSenha(){const L="ABCDEFGHJKLMNPQRSTUVWXYZ",l="abcdefghijkmnpqrstuvwxyz",d="23456789",all=L+l+d,r=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+  let p=L[r(L.length)]+l[r(l.length)]+d[r(d.length)];while(p.length<10)p+=all[r(all.length)];return p.split("").sort(()=>r(3)-1).join("")}
+async function fnUsuarios(body){const{data,error}=await sb.functions.invoke("limpeza-usuarios",{body});
+  if(error){let msg="Não foi possível falar com o servidor";try{const j=await error.context.json();if(j&&j.erro)msg=j.erro}catch(e){}return{ok:false,erro:msg}}
+  return data||{ok:false,erro:"Resposta vazia do servidor"}}
+let EQUIPE=[];
+async function carregarEquipe(){const L=$("#eqLista");const r=await fnUsuarios({acao:"listar"});
+  if(!r.ok){L.innerHTML=`<div class="empty">${esc(r.erro)}</div>`;return}EQUIPE=r.usuarios;renderEquipe()}
+function renderEquipe(){const L=$("#eqLista");if(!EQUIPE.length){L.innerHTML=`<div class="empty">Ninguém cadastrado ainda.</div>`;return}
+  L.innerHTML=EQUIPE.map((u,k)=>`<div class="eqrow"><div class="l1"><b>${esc(u.nome)}${u.eu?" (você)":""}</b><span>${u.gestor?'<span class="pill gest">Gestor</span> ':''}${u.primeiro_acesso?'<span class="pill pend">Aguardando 1º acesso</span>':''}</span></div>
+    <div class="l2">${esc(u.email)} · ${u.ultimo_acesso?"último acesso "+new Date(u.ultimo_acesso).toLocaleDateString("pt-BR"):"nunca entrou"}</div>
+    <div class="acts"><button type="button" data-k="${k}" data-a="senha">Nova senha temporária</button>${u.eu?"":`<button type="button" data-k="${k}" data-a="gestor">${u.gestor?"Remover gestor":"Tornar gestor"}</button>`}</div></div>`).join("");
+  $$("#eqLista button").forEach(b=>b.addEventListener("click",()=>acaoEquipe(EQUIPE[+b.dataset.k],b.dataset.a,b)))}
+let credTxt="";
+function mostrarCred(nome,email,senha){const link=location.origin+location.pathname;
+  credTxt=`Olá, ${nome||""}! Seu acesso ao app CAMEL Limpeza Solar:\n\nLink: ${link}\nE-mail: ${email}\nSenha temporária: ${senha}\n\nNo primeiro acesso, o app pede que você crie sua própria senha.`;
+  $("#eqCredTxt").textContent=credTxt;$("#eqCred").hidden=false;$("#eqCred").scrollIntoView({block:"nearest",behavior:"smooth"})}
+$("#eqGerar").addEventListener("click",()=>{$("#eqSenha").value=gerarSenha()});
+$("#eqCriar").addEventListener("click",async()=>{const nome=$("#eqNome").value.trim(),email=$("#eqEmail").value.trim().toLowerCase(),senha=$("#eqSenha").value.trim(),gestor=$("#eqGestor").checked;
+  if(!nome){toast("Informe o nome");$("#eqNome").focus();return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("Informe um e-mail válido");$("#eqEmail").focus();return}
+  if(senha.length<8){toast("A senha temporária precisa ter 8 caracteres ou mais");return}
+  const b=$("#eqCriar");b.disabled=true;b.textContent="Cadastrando…";
+  try{const r=await fnUsuarios({acao:"criar",nome,email,senha,gestor});if(!r.ok){toast(r.erro);return}
+    toast("Acesso criado");mostrarCred(nome,email,senha);$("#eqNome").value="";$("#eqEmail").value="";$("#eqGestor").checked=false;$("#eqSenha").value=gerarSenha();carregarEquipe()}
+  finally{b.disabled=false;b.textContent="Cadastrar acesso"}});
+async function acaoEquipe(u,a,btn){btn.disabled=true;
+  try{if(a==="senha"){if(!confirm(`Gerar uma nova senha temporária para ${u.nome}? A senha atual deixa de funcionar.`))return;
+      const senha=gerarSenha(),r=await fnUsuarios({acao:"redefinir",email:u.email,senha});if(!r.ok){toast(r.erro);return}
+      toast("Nova senha gerada");mostrarCred(u.nome,u.email,senha);carregarEquipe()}
+    else if(a==="gestor"){const r=await fnUsuarios({acao:"gestor",email:u.email,gestor:!u.gestor});if(!r.ok){toast(r.erro);return}toast(u.gestor?"Acesso de gestor removido":"Agora é gestor");carregarEquipe()}}
+  finally{btn.disabled=false}}
+$("#eqCopiar").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(credTxt);toast("Copiado")}catch(e){const r=document.createRange();r.selectNodeContents($("#eqCredTxt"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Texto selecionado: toque em Copiar")}});
+$("#eqWa").addEventListener("click",()=>{const a=document.createElement("a");a.href="https://wa.me/?text="+encodeURIComponent(credTxt);a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()});
 $("#bCfgReset").addEventListener("click",()=>{CFG=clone(DEFAULTS);renderCfg();sync();toast("Valores sugeridos carregados. Toque em Salvar tabela para aplicar.")});
 
 /* ============ INÍCIO ============ */

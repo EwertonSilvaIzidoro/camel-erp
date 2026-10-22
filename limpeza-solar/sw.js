@@ -1,5 +1,5 @@
 /* Service worker: abre rápido e funciona com sinal fraco. Dados do Supabase nunca ficam em cache. */
-const CACHE = "camel-limpeza-v3";
+const CACHE = "camel-limpeza-v4";
 const SHELL = ["./", "index.html", "config.js", "manifest.webmanifest", "manual-camel-limpeza-solar.pdf",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
