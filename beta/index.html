@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>CAMEL ERP V12 BETA</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script><script>
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>CAMEL ERP V12.1 BETA</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script><script>
 /* Correcao de um bug conhecido do plugin de quebra de pagina do html2pdf.js 0.10.1: ao inserir
    o preenchimento apos um elemento com "page-break-after" (usado nas divs .page dos PDFs
    gerados pelo ERP: Memorial Descritivo, DUB, Procuracao, Estudo de Protecao, Proposta), a
@@ -532,7 +532,7 @@ document.getElementById('ceGroup').innerHTML=Object.keys(GROUPS).map(x=>'<option
 })();
 
 /* ===== V12 · Ambiente (BETA/PRODUÇÃO) ===== */
-const CAMEL_VERSAO='V12';
+const CAMEL_VERSAO='V12.1';
 const CAMEL_ENV=(/\/beta(\/|$)/i.test(location.pathname)||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||location.protocol==='file:')?'beta':'producao';
 function camelEnvInfo(){const el=document.getElementById('envInfo');if(!el)return;el.innerHTML='Versão <b>'+CAMEL_VERSAO+'</b> · Ambiente <b>'+(CAMEL_ENV==='beta'?'BETA (testes)':'PRODUÇÃO')+'</b><br>Banco: <code>'+CAMEL_SHARED_URL.replace('https://','')+'</code><br>Usuário: '+(CAMEL_CURRENT_USER?.email||'—')+' · Papel: '+(CAMEL_PAPEL_NOME[CAMEL_CURRENT_USER?.role]||'—')}
 (function(){if(CAMEL_ENV!=='beta')return;const add=()=>{if(document.getElementById('envBanner'))return;const b=document.createElement('div');b.id='envBanner';b.className='env-banner';b.textContent='AMBIENTE BETA · '+CAMEL_VERSAO+' · versão de testes — não use para documentos oficiais';document.body.prepend(b);document.body.classList.add('env-beta')};if(document.body)add();else document.addEventListener('DOMContentLoaded',add)})();
@@ -720,7 +720,8 @@ async function camelEnter(user){
   document.body.dataset.userRole=role;
   camelAplicarPermissoes();
   try{await syncAll()}catch(err){console.error(err)}
-  showTab(camelPrimeiraAba())
+  const abaAtual=(document.querySelector('.tab:not(.hidden)')?.id||'').replace('tab-','');
+  if(!window.__camelEntrou||!camelPodeVer(abaAtual)){window.__camelEntrou=true;showTab(camelPrimeiraAba())}
 }
 async function camelLogout(){try{if(db)await db.auth.signOut()}finally{CAMEL_CURRENT_USER=null;location.reload()}}
 function camelSaveKey(){const key=camelEl('authKey').value.trim();if(!key){camelMsg('Cole a Publishable Key.');return}localStorage.setItem('camel_supabase_url',CAMEL_SHARED_URL);localStorage.setItem('camel_supabase_key',key);location.reload()}
